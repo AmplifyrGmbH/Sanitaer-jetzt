@@ -1,0 +1,1593 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sanitär.jetzt – Termin in 3 Minuten buchen</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="config.js"></script>
+  <script src="chatbot-instructions.js"></script>
+  <script src="employees.js"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --blue: #1E40AF;
+      --blue-light: #2563EB;
+      --blue-hover: #1D3A9E;
+      --bg: #FFFFFF;
+      --bg-gray: #F5F5F5;
+      --text: #1A1A2E;
+      --text-muted: #6B7280;
+      --border: #E5E7EB;
+      --shadow: 0 1px 3px rgba(0,0,0,0.08), 0 4px 12px rgba(0,0,0,0.06);
+      --radius: 12px;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      color: var(--text);
+      background: var(--bg);
+      line-height: 1.6;
+      font-size: 16px;
+    }
+
+    /* ── NAVIGATION ── */
+    nav {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: var(--bg);
+      border-bottom: 1px solid var(--border);
+      transition: box-shadow 0.2s;
+    }
+    nav.scrolled { box-shadow: 0 2px 12px rgba(0,0,0,0.08); }
+    .nav-inner {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 0 24px;
+      height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .logo {
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--text);
+      text-decoration: none;
+      letter-spacing: -0.5px;
+    }
+    .logo span { color: var(--blue); }
+
+    /* ── BUTTONS ── */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 22px;
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      border: none;
+      transition: background 0.15s, transform 0.1s, box-shadow 0.15s;
+      text-decoration: none;
+    }
+    .btn:focus-visible { outline: 3px solid var(--blue-light); outline-offset: 2px; }
+    .btn-primary {
+      background: var(--blue);
+      color: #fff;
+    }
+    .btn-primary:hover { background: var(--blue-hover); box-shadow: 0 4px 16px rgba(30,64,175,0.25); }
+    .btn-primary:active { transform: scale(0.98); }
+    .btn-secondary {
+      background: transparent;
+      color: var(--blue);
+      border: 1.5px solid var(--blue);
+    }
+    .btn-secondary:hover { background: #EFF6FF; }
+    .btn-lg { padding: 14px 30px; font-size: 16px; }
+    .btn-sm { padding: 8px 16px; font-size: 14px; }
+
+    /* ── SECTIONS ── */
+    section { padding: 72px 24px; }
+    .container { max-width: 1100px; margin: 0 auto; }
+    .section-label {
+      display: inline-block;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 1.2px;
+      text-transform: uppercase;
+      color: var(--blue);
+      margin-bottom: 12px;
+    }
+    h2 {
+      font-size: clamp(28px, 4vw, 40px);
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      line-height: 1.2;
+      margin-bottom: 16px;
+    }
+    .section-sub {
+      font-size: 17px;
+      color: var(--text-muted);
+      max-width: 520px;
+    }
+
+    /* ── HERO ── */
+    #hero {
+      padding: 80px 24px 72px;
+      background: linear-gradient(160deg, #F0F6FF 0%, #FFFFFF 60%);
+    }
+    .hero-inner {
+      max-width: 1100px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 48px;
+      align-items: center;
+    }
+    .hero-content h1 {
+      font-size: clamp(32px, 5vw, 52px);
+      font-weight: 800;
+      letter-spacing: -1px;
+      line-height: 1.15;
+      margin-bottom: 20px;
+    }
+    .hero-content h1 span { color: var(--blue); }
+    .hero-sub {
+      font-size: 18px;
+      color: var(--text-muted);
+      margin-bottom: 32px;
+      max-width: 480px;
+    }
+    .hero-ctas {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      margin-bottom: 28px;
+    }
+    .hero-link {
+      color: var(--blue);
+      font-weight: 600;
+      text-decoration: none;
+      font-size: 15px;
+    }
+    .hero-link:hover { text-decoration: underline; }
+    .trust-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 100px;
+      padding: 8px 16px;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text);
+      box-shadow: var(--shadow);
+    }
+    .trust-badge .stars { color: #F59E0B; }
+
+    .hero-visual {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+    .hero-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      box-shadow: 0 8px 40px rgba(30,64,175,0.10);
+      padding: 28px;
+      width: 100%;
+      max-width: 360px;
+    }
+    .hero-card-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+    .hero-card-avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: var(--blue);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      font-size: 18px;
+    }
+    .hero-card-title { font-weight: 700; font-size: 15px; }
+    .hero-card-sub { font-size: 12px; color: #10B981; font-weight: 600; }
+    .chat-bubble {
+      padding: 10px 14px;
+      border-radius: 12px;
+      font-size: 14px;
+      line-height: 1.5;
+      margin-bottom: 8px;
+      max-width: 90%;
+    }
+    .chat-bubble.ai { background: #F3F4F6; color: var(--text); border-radius: 4px 12px 12px 12px; }
+    .chat-bubble.user { background: var(--blue); color: #fff; margin-left: auto; border-radius: 12px 4px 12px 12px; }
+    .chat-input-mock {
+      margin-top: 16px;
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 14px;
+      color: var(--text-muted);
+    }
+
+    /* ── VORTEILE ── */
+    #vorteile { background: var(--bg-gray); }
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 24px;
+      margin-top: 40px;
+    }
+    .card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 28px;
+      box-shadow: var(--shadow);
+    }
+    .card-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 10px;
+      background: #EFF6FF;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 16px;
+    }
+    .card-icon svg { width: 24px; height: 24px; color: var(--blue); }
+    .card h3 { font-size: 18px; font-weight: 700; margin-bottom: 8px; }
+    .card p { font-size: 15px; color: var(--text-muted); line-height: 1.6; }
+
+    /* ── HOW IT WORKS ── */
+    #how { background: var(--bg); }
+    .steps-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 32px;
+      margin-top: 48px;
+      position: relative;
+    }
+    .step {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 12px;
+    }
+    .step-number {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: var(--blue);
+      color: #fff;
+      font-size: 18px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .step h3 { font-size: 17px; font-weight: 700; }
+    .step p { font-size: 15px; color: var(--text-muted); }
+
+    /* ── REVIEWS ── */
+    #reviews { background: var(--bg-gray); }
+    .review-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 28px;
+      box-shadow: var(--shadow);
+    }
+    .review-stars { color: #F59E0B; font-size: 18px; margin-bottom: 12px; }
+    .review-text { font-size: 15px; color: var(--text); margin-bottom: 16px; line-height: 1.6; font-style: italic; }
+    .review-author { font-weight: 700; font-size: 14px; }
+    .review-location { font-size: 13px; color: var(--text-muted); }
+
+    /* ── CTA BANNER ── */
+    #cta-banner {
+      background: var(--blue);
+      padding: 72px 24px;
+    }
+    #cta-banner .container { text-align: center; }
+    #cta-banner h2 { color: #fff; margin-bottom: 12px; }
+    #cta-banner p { color: rgba(255,255,255,0.8); font-size: 18px; margin-bottom: 32px; }
+    .btn-white {
+      background: #fff;
+      color: var(--blue);
+      font-weight: 700;
+    }
+    .btn-white:hover { background: #F0F6FF; box-shadow: 0 4px 16px rgba(0,0,0,0.12); }
+
+    /* ── FOOTER ── */
+    footer {
+      background: var(--text);
+      color: rgba(255,255,255,0.7);
+      padding: 48px 24px;
+    }
+    .footer-inner {
+      max-width: 1100px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 40px;
+    }
+    .footer-logo {
+      font-size: 20px;
+      font-weight: 800;
+      color: #fff;
+      text-decoration: none;
+    }
+    .footer-logo span { color: #60A5FA; }
+    .footer-tagline { margin-top: 8px; font-size: 14px; }
+    footer h4 { color: #fff; font-size: 14px; font-weight: 700; margin-bottom: 12px; text-transform: uppercase; letter-spacing: 0.5px; }
+    footer ul { list-style: none; }
+    footer ul li { margin-bottom: 8px; }
+    footer ul li a { color: rgba(255,255,255,0.65); text-decoration: none; font-size: 14px; }
+    footer ul li a:hover { color: #fff; }
+    .footer-bottom {
+      max-width: 1100px;
+      margin: 32px auto 0;
+      padding-top: 24px;
+      border-top: 1px solid rgba(255,255,255,0.1);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    /* ── MODAL OVERLAY ── */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.5);
+      z-index: 1000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s;
+    }
+    .modal-overlay.open {
+      opacity: 1;
+      pointer-events: all;
+    }
+    .modal {
+      background: var(--bg);
+      border-radius: 20px;
+      width: 100%;
+      max-width: 580px;
+      max-height: 90vh;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 24px 80px rgba(0,0,0,0.2);
+      transform: translateY(16px) scale(0.98);
+      transition: transform 0.25s;
+      overflow: hidden;
+    }
+    .modal-overlay.open .modal {
+      transform: translateY(0) scale(1);
+    }
+
+    /* ── MODAL HEADER ── */
+    .modal-header {
+      padding: 20px 24px 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+    }
+    .modal-title { font-size: 17px; font-weight: 700; }
+    .modal-close {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: var(--bg-gray);
+      border: none;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-muted);
+      font-size: 18px;
+      transition: background 0.15s;
+    }
+    .modal-close:hover { background: var(--border); }
+    .modal-close:focus-visible { outline: 2px solid var(--blue); }
+
+    /* ── PROGRESS BAR ── */
+    .progress-bar {
+      padding: 16px 24px;
+      flex-shrink: 0;
+    }
+    .progress-steps {
+      display: flex;
+      align-items: center;
+      gap: 0;
+    }
+    .progress-step {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      flex: 1;
+    }
+    .progress-step-dot {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: var(--border);
+      border: 2px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+      transition: all 0.2s;
+      position: relative;
+      z-index: 1;
+    }
+    .progress-step.active .progress-step-dot {
+      background: var(--blue);
+      border-color: var(--blue);
+      color: #fff;
+    }
+    .progress-step.done .progress-step-dot {
+      background: #10B981;
+      border-color: #10B981;
+      color: #fff;
+    }
+    .progress-step-label { font-size: 11px; color: var(--text-muted); font-weight: 600; text-align: center; }
+    .progress-step.active .progress-step-label { color: var(--blue); }
+    .progress-step.done .progress-step-label { color: #10B981; }
+    .progress-line {
+      flex: 1;
+      height: 2px;
+      background: var(--border);
+      margin-bottom: 18px;
+      transition: background 0.3s;
+    }
+    .progress-line.done { background: #10B981; }
+
+    /* ── MODAL BODY ── */
+    .modal-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 0 24px 24px;
+    }
+
+    /* ── STEP 1: CHAT ── */
+    .chat-messages {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      min-height: 240px;
+      max-height: 340px;
+      overflow-y: auto;
+      padding: 16px 0;
+    }
+    .msg {
+      display: flex;
+      flex-direction: column;
+      max-width: 80%;
+    }
+    .msg.ai { align-self: flex-start; }
+    .msg.user { align-self: flex-end; }
+    .msg-bubble {
+      padding: 10px 14px;
+      border-radius: 16px;
+      font-size: 14px;
+      line-height: 1.55;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .msg.ai .msg-bubble {
+      background: #F3F4F6;
+      color: var(--text);
+      border-radius: 4px 16px 16px 16px;
+    }
+    .msg.user .msg-bubble {
+      background: var(--blue);
+      color: #fff;
+      border-radius: 16px 4px 16px 16px;
+    }
+    .typing-indicator {
+      display: none;
+      align-items: center;
+      gap: 4px;
+      padding: 10px 14px;
+      background: #F3F4F6;
+      border-radius: 4px 16px 16px 16px;
+      width: fit-content;
+    }
+    .typing-indicator.visible { display: flex; }
+    .typing-dot {
+      width: 7px;
+      height: 7px;
+      background: var(--text-muted);
+      border-radius: 50%;
+      animation: bounce 1.2s infinite;
+    }
+    .typing-dot:nth-child(2) { animation-delay: 0.2s; }
+    .typing-dot:nth-child(3) { animation-delay: 0.4s; }
+    @keyframes bounce {
+      0%, 60%, 100% { transform: translateY(0); }
+      30% { transform: translateY(-6px); }
+    }
+    .chat-input-area {
+      display: flex;
+      gap: 8px;
+      align-items: flex-end;
+      margin-top: 12px;
+      border-top: 1px solid var(--border);
+      padding-top: 12px;
+    }
+    .chat-textarea {
+      flex: 1;
+      resize: none;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-family: inherit;
+      font-size: 14px;
+      color: var(--text);
+      background: var(--bg);
+      outline: none;
+      transition: border-color 0.15s;
+      min-height: 42px;
+      max-height: 120px;
+      overflow-y: auto;
+    }
+    .chat-textarea:focus { border-color: var(--blue); }
+    .chat-send-btn {
+      width: 42px;
+      height: 42px;
+      border-radius: 10px;
+      background: var(--blue);
+      border: none;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      transition: background 0.15s;
+      flex-shrink: 0;
+    }
+    .chat-send-btn:hover { background: var(--blue-hover); }
+    .chat-send-btn:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+    .chat-send-btn:disabled { background: var(--border); cursor: not-allowed; }
+
+    /* ── STEP 2: SLOTS ── */
+    .booking-meta {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 20px;
+    }
+    .meta-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 14px;
+      border-radius: 100px;
+      background: #EFF6FF;
+      color: var(--blue);
+      font-size: 13px;
+      font-weight: 600;
+      border: 1px solid #BFDBFE;
+    }
+    .meta-tag.urgent { background: #FEF3C7; color: #92400E; border-color: #FDE68A; }
+    .day-group { margin-bottom: 20px; }
+    .day-label { font-size: 14px; font-weight: 700; color: var(--text-muted); margin-bottom: 10px; }
+    .slots-row { display: flex; flex-wrap: wrap; gap: 8px; }
+    .slot-btn {
+      padding: 8px 16px;
+      border-radius: 8px;
+      border: 1.5px solid var(--border);
+      background: var(--bg);
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text);
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .slot-btn:hover { border-color: var(--blue); color: var(--blue); background: #EFF6FF; }
+    .slot-btn.selected { background: var(--blue); color: #fff; border-color: var(--blue); }
+    .slot-btn:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+    .step-footer {
+      display: flex;
+      justify-content: flex-end;
+      margin-top: 20px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+    }
+
+    /* ── STEP 3: KONTAKT ── */
+    .booking-summary-card {
+      background: #F0F6FF;
+      border: 1px solid #BFDBFE;
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 20px;
+    }
+    .booking-summary-card h4 { font-size: 13px; font-weight: 700; color: var(--blue); margin-bottom: 10px; text-transform: uppercase; letter-spacing: 0.5px; }
+    .summary-row { display: flex; gap: 8px; font-size: 14px; margin-bottom: 6px; }
+    .summary-label { color: var(--text-muted); min-width: 100px; }
+    .summary-value { font-weight: 600; color: var(--text); }
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    .form-group { display: flex; flex-direction: column; gap: 5px; }
+    .form-group.full { grid-column: 1 / -1; }
+    .form-group label { font-size: 13px; font-weight: 600; color: var(--text); }
+    .form-input {
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      padding: 9px 13px;
+      font-family: inherit;
+      font-size: 14px;
+      color: var(--text);
+      background: var(--bg);
+      outline: none;
+      transition: border-color 0.15s;
+    }
+    .form-input:focus { border-color: var(--blue); }
+    .form-input::placeholder { color: #9CA3AF; }
+
+    /* ── SUCCESS SCREEN ── */
+    .success-screen {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      padding: 32px 0;
+      gap: 16px;
+    }
+    .success-icon {
+      width: 72px;
+      height: 72px;
+      border-radius: 50%;
+      background: #D1FAE5;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .success-icon svg { width: 36px; height: 36px; color: #10B981; }
+    .success-screen h3 { font-size: 24px; font-weight: 800; }
+    .success-screen p { font-size: 15px; color: var(--text-muted); max-width: 380px; }
+    .success-summary {
+      background: var(--bg-gray);
+      border-radius: var(--radius);
+      padding: 16px 20px;
+      width: 100%;
+      text-align: left;
+    }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 768px) {
+      .hero-inner { grid-template-columns: 1fr; }
+      .hero-visual { display: none; }
+      .footer-inner { grid-template-columns: 1fr; gap: 28px; }
+      .footer-bottom { flex-direction: column; text-align: center; }
+      h2 { font-size: 26px; }
+      .form-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 480px) {
+      section { padding: 56px 16px; }
+      .nav-inner { padding: 0 16px; }
+      .modal-body { padding: 0 16px 16px; }
+      .modal-header { padding: 16px 16px 0; }
+      .progress-bar { padding: 12px 16px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- NAVIGATION -->
+  <nav id="main-nav" role="navigation" aria-label="Hauptnavigation">
+    <div class="nav-inner">
+      <a href="#" class="logo" aria-label="Sanitär.jetzt Startseite">Sanitär<span>.jetzt</span></a>
+      <button class="btn btn-primary open-modal" aria-label="Termin buchen – Buchungsformular öffnen">Termin buchen</button>
+    </div>
+  </nav>
+
+  <!-- HERO -->
+  <section id="hero">
+    <div class="hero-inner">
+      <div class="hero-content">
+        <h1>Sanitärproblem?<br><span>Termin in 3 Minuten</span><br>buchen.</h1>
+        <p class="hero-sub">Unser KI-Assistent analysiert Ihr Problem, findet freie Termine und bestätigt sofort – rund um die Uhr.</p>
+        <div class="hero-ctas">
+          <button class="btn btn-primary btn-lg open-modal" aria-label="Jetzt Termin buchen">Jetzt Termin buchen</button>
+          <a href="#how" class="hero-link">Wie funktioniert's? &darr;</a>
+        </div>
+        <div class="trust-badge" aria-label="4.9 Sterne, über 500 Kunden, Zürich und Aargau">
+          <span class="stars">&#9733;</span>
+          <span>4.9 &middot; 500+ Kunden &middot; Zürich &amp; Aargau</span>
+        </div>
+      </div>
+      <div class="hero-visual" aria-hidden="true">
+        <div class="hero-card">
+          <div class="hero-card-header">
+            <div class="hero-card-avatar">&#128295;</div>
+            <div>
+              <div class="hero-card-title">Sanitär-Assistent</div>
+              <div class="hero-card-sub">&#9679; Online</div>
+            </div>
+          </div>
+          <div class="chat-bubble ai">Guten Tag! Was kann ich für Sie tun?</div>
+          <div class="chat-bubble user">Mein Boiler heizt nicht mehr.</div>
+          <div class="chat-bubble ai">Seit wann besteht das Problem, und wie alt ist der Boiler ungefähr?</div>
+          <div class="chat-input-mock">Ich tippe gerade&#8230;</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- VORTEILE -->
+  <section id="vorteile">
+    <div class="container">
+      <span class="section-label">Ihre Vorteile</span>
+      <h2>Einfacher geht's nicht</h2>
+      <p class="section-sub">Von der Problemschilderung bis zur Terminbestätigung – vollautomatisch und transparent.</p>
+      <div class="cards-grid">
+        <div class="card">
+          <div class="card-icon">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M9.75 3.104v5.714a2.25 2.25 0 01-.659 1.591L5 14.5M9.75 3.104c-.251.023-.501.05-.75.082m.75-.082a24.301 24.301 0 014.5 0m0 0v5.714c0 .597.237 1.17.659 1.591L19.8 15.3M14.25 3.104c.251.023.501.05.75.082M19.8 15.3l-1.57.393A9.065 9.065 0 0112 15a9.065 9.065 0 00-6.23-.693L5 14.5m14.8.8l1.402 1.402c1 1 .03 2.298-1.31 2.298H4.108c-1.34 0-2.31-1.298-1.31-2.298L4.2 15.3"/></svg>
+          </div>
+          <h3>KI-Problemanalyse</h3>
+          <p>Unser Assistent stellt gezielt 3–4 Fragen und erkennt Art, Bereich und Dringlichkeit Ihres Sanitärproblems automatisch.</p>
+        </div>
+        <div class="card">
+          <div class="card-icon">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 012.25-2.25h13.5A2.25 2.25 0 0121 7.5v11.25m-18 0A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75m-18 0v-7.5A2.25 2.25 0 015.25 9h13.5A2.25 2.25 0 0121 11.25v7.5"/></svg>
+          </div>
+          <h3>Echtzeit-Verfügbarkeit</h3>
+          <p>Sehen Sie direkt, wann unsere Techniker frei sind – keine Warteschleife, kein Rückruf. Buchen Sie den Termin, der Ihnen passt.</p>
+        </div>
+        <div class="card">
+          <div class="card-icon">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+          </div>
+          <h3>Sofortige Bestätigung</h3>
+          <p>Nach der Buchung erhalten Sie sofort eine E-Mail-Bestätigung. Der Techniker kommt bereits vorbereitet zu Ihnen.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- HOW IT WORKS -->
+  <section id="how">
+    <div class="container">
+      <span class="section-label">So einfach geht's</span>
+      <h2>In 4 Schritten zum Termin</h2>
+      <p class="section-sub">Unser Buchungsprozess ist so einfach wie das Schreiben einer Nachricht.</p>
+      <div class="steps-grid">
+        <div class="step">
+          <div class="step-number" aria-hidden="true">1</div>
+          <h3>Problem beschreiben</h3>
+          <p>Schildern Sie dem KI-Assistenten Ihr Sanitärproblem im Chat – auf Ihre Weise, ohne Fachbegriffe.</p>
+        </div>
+        <div class="step">
+          <div class="step-number" aria-hidden="true">2</div>
+          <h3>KI schätzt den Einsatz</h3>
+          <p>Die KI analysiert das Problem, schätzt die Einsatzdauer und ordnet es der richtigen Kategorie zu.</p>
+        </div>
+        <div class="step">
+          <div class="step-number" aria-hidden="true">3</div>
+          <h3>Freien Termin wählen</h3>
+          <p>Wählen Sie aus verfügbaren Zeitfenstern denjenigen, der am besten in Ihren Alltag passt.</p>
+        </div>
+        <div class="step">
+          <div class="step-number" aria-hidden="true">4</div>
+          <h3>Bestätigung erhalten</h3>
+          <p>Tragen Sie Ihre Kontaktdaten ein und erhalten Sie sofort die Bestätigung per E-Mail – fertig.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- REVIEWS -->
+  <section id="reviews">
+    <div class="container">
+      <span class="section-label">Kundenstimmen</span>
+      <h2>Was unsere Kunden sagen</h2>
+      <div class="cards-grid" style="margin-top:40px;">
+        <div class="review-card">
+          <div class="review-stars" aria-label="5 von 5 Sternen">&#9733;&#9733;&#9733;&#9733;&#9733;</div>
+          <p class="review-text">«Boiler am Abend ausgefallen, nächsten Morgen war der Techniker da. Der Chat hat sofort verstanden, was das Problem ist – unglaublich praktisch.»</p>
+          <div class="review-author">Thomas K.</div>
+          <div class="review-location">Zürich</div>
+        </div>
+        <div class="review-card">
+          <div class="review-stars" aria-label="5 von 5 Sternen">&#9733;&#9733;&#9733;&#9733;&#9733;</div>
+          <p class="review-text">«Endlich kein nerviges Telefonieren mehr. In drei Minuten Termin gebucht, Bestätigung kam sofort. Genau so stelle ich mir modernen Service vor.»</p>
+          <div class="review-author">Sandra M.</div>
+          <div class="review-location">Bern</div>
+        </div>
+        <div class="review-card">
+          <div class="review-stars" aria-label="5 von 5 Sternen">&#9733;&#9733;&#9733;&#9733;&#9733;</div>
+          <p class="review-text">«Der Techniker wusste genau, was ihn erwartet – die Zusammenfassung vom Chat hat alles perfekt beschrieben. Top Arbeit, sehr zu empfehlen.»</p>
+          <div class="review-author">Markus F.</div>
+          <div class="review-location">Basel</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA BANNER -->
+  <section id="cta-banner">
+    <div class="container">
+      <h2>Bereit für Ihren Termin?</h2>
+      <p>Jetzt buchen und noch heute einen Experten zu sich holen.</p>
+      <button class="btn btn-white btn-lg open-modal" aria-label="Jetzt buchen – Buchungsformular öffnen">Jetzt buchen</button>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="footer-inner">
+      <div>
+        <a href="#" class="footer-logo" aria-label="Sanitär.jetzt Startseite">Sanitär<span>.jetzt</span></a>
+        <p class="footer-tagline">Ihr Sanitärservice im Herzen der Schweiz.</p>
+      </div>
+      <div>
+        <h4>Navigation</h4>
+        <ul>
+          <li><a href="#vorteile">Vorteile</a></li>
+          <li><a href="#how">So funktioniert's</a></li>
+          <li><a href="#reviews">Bewertungen</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Kontakt</h4>
+        <ul>
+          <li><a href="mailto:info@sanitaer.jetzt">info@sanitaer.jetzt</a></li>
+          <li><a href="tel:+41441234567">+41 44 123 45 67</a></li>
+          <li><a href="#">Zürich &amp; Aargau</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>&copy; 2025 Sanitär.jetzt – Alle Rechte vorbehalten</span>
+      <span><a href="#" style="color:rgba(255,255,255,0.5);text-decoration:none;">Datenschutz</a> &middot; <a href="#" style="color:rgba(255,255,255,0.5);text-decoration:none;">Impressum</a></span>
+    </div>
+  </footer>
+
+  <!-- BOOKING MODAL -->
+  <div id="booking-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal" id="modal-box">
+      <div class="modal-header">
+        <span class="modal-title" id="modal-title">Termin buchen</span>
+        <button class="modal-close" id="close-modal" aria-label="Modal schliessen">&times;</button>
+      </div>
+
+      <div class="progress-bar" id="progress-bar" aria-label="Fortschritt">
+        <div class="progress-steps">
+          <div class="progress-step active" id="ps-1" aria-current="step">
+            <div class="progress-step-dot">1</div>
+            <div class="progress-step-label">Problem</div>
+          </div>
+          <div class="progress-line" id="pl-1"></div>
+          <div class="progress-step" id="ps-2">
+            <div class="progress-step-dot">2</div>
+            <div class="progress-step-label">Termin</div>
+          </div>
+          <div class="progress-line" id="pl-2"></div>
+          <div class="progress-step" id="ps-3">
+            <div class="progress-step-dot">3</div>
+            <div class="progress-step-label">Kontakt</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-body" id="modal-body">
+        <!-- Step content is rendered by JS -->
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ── CONFIG ──────────────────────────────────────────────────────────────
+    // ACHTUNG: In Produktion über Backend-Proxy laufen lassen, nie Key im Frontend!
+
+    // ── GEOCODING (Nominatim) ─────────────────────────────────────────────────
+    async function geocodePlz(plz) {
+      try {
+        const res = await fetch(
+          `https://nominatim.openstreetmap.org/search?postalcode=${encodeURIComponent(plz)}&country=CH&format=json&limit=1`,
+          { headers: { 'Accept-Language': 'de' } }
+        );
+        const data = await res.json();
+        if (!data.length) return null;
+        return { lat: parseFloat(data[0].lat), lng: parseFloat(data[0].lon) };
+      } catch { return null; }
+    }
+
+    function haversineKm(lat1, lng1, lat2, lng2) {
+      const R = 6371, r = Math.PI / 180;
+      const dLat = (lat2 - lat1) * r, dLng = (lng2 - lng1) * r;
+      const a = Math.sin(dLat/2)**2 + Math.cos(lat1*r)*Math.cos(lat2*r)*Math.sin(dLng/2)**2;
+      return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+    }
+
+    async function getSortedEmployees(customerPlz) {
+      const cCoords = await geocodePlz(customerPlz);
+      const results = await Promise.all(EMPLOYEES.map(async ma => {
+        if (!ma.plz) return { ...ma, distance: Infinity };
+        const mCoords = await geocodePlz(ma.plz);
+        const distance = (cCoords && mCoords)
+          ? haversineKm(cCoords.lat, cCoords.lng, mCoords.lat, mCoords.lng)
+          : Infinity;
+        return { ...ma, distance };
+      }));
+      return results.sort((a, b) => a.distance - b.distance);
+    }
+
+    // Lokales Datum als YYYY-MM-DD (vermeidet UTC-Verschiebung)
+    function localDateStr(date) {
+      const y = date.getFullYear();
+      const m = String(date.getMonth() + 1).padStart(2, '0');
+      const d = String(date.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    // ── WORKING DAYS ──────────────────────────────────────────────────────────
+    function getNextWorkingDays(n) {
+      const days = [];
+      const d = new Date();
+      d.setHours(0, 0, 0, 0);
+      d.setDate(d.getDate() + 1);
+      while (days.length < n) {
+        if (d.getDay() !== 0 && d.getDay() !== 6) days.push(new Date(d));
+        d.setDate(d.getDate() + 1);
+      }
+      return days;
+    }
+
+    // ── NOOVI API ─────────────────────────────────────────────────────────────
+    async function fetchNooviWindows(employeeId) {
+      const res = await fetch(
+        `/api/noovi/get_available_times_for_employee?employee_id=${encodeURIComponent(employeeId)}`
+      );
+      if (!res.ok) throw new Error(`noovi HTTP ${res.status}`);
+      return await res.json();
+    }
+
+    // Wandelt noovi-Antwort { data: { "YYYY-MM-DD": [{start:"HH:MM:SS", end:"HH:MM:SS"}] } }
+    // in { "YYYY-MM-DD": [{start, end}] } um (leere Tage werden übersprungen).
+    function parseNooviData(raw) {
+      const data = raw?.data ?? {};
+      const result = {};
+      for (const [date, entries] of Object.entries(data)) {
+        if (!Array.isArray(entries) || entries.length === 0) continue;
+        result[date] = entries
+          .filter(e => e.start && e.end)
+          .map(e => ({ start: e.start, end: e.end }));
+      }
+      return result;
+    }
+
+    // ── SLOT GENERATION ───────────────────────────────────────────────────────
+    const DATE_FMT = new Intl.DateTimeFormat('de-CH', { weekday: 'long', day: 'numeric', month: 'long' });
+
+    // Generiert 30-Minuten-Slots aus Zeitfenstern für einen Tag
+    function slotsForDay(nooviData, dayDate, durationMin) {
+      const dayStr = localDateStr(dayDate);
+      const windows = nooviData[dayStr];
+      if (!windows || windows.length === 0) return [];
+
+      const slots = new Set();
+      for (const w of windows) {
+        if (!w.start || !w.end) continue;
+        const [sh, sm] = w.start.split(':').map(Number);
+        const [eh, em] = w.end.split(':').map(Number);
+        const windowStart = sh * 60 + sm;
+        const windowEnd   = eh * 60 + em;
+        const latestStart = windowEnd - durationMin;
+
+        // Auf nächste halbe Stunde aufrunden
+        let cur = windowStart % 30 === 0 ? windowStart : windowStart + (30 - windowStart % 30);
+        while (cur <= latestStart) {
+          const hh = String(Math.floor(cur / 60)).padStart(2, '0');
+          const mm = String(cur % 60).padStart(2, '0');
+          slots.add(`${hh}:${mm}`);
+          cur += 30;
+        }
+      }
+      return [...slots].sort();
+    }
+
+    // ── STATE ────────────────────────────────────────────────────────────────
+    let currentStep = 1;
+    let conversationHistory = [];
+    let bookingData = {
+      kategorie: '', dauer_minuten: 0, zusammenfassung: '',
+      dringlichkeit: 'normal', plz: '',
+      selectedSlot: null, selectedDate: null, selectedIsoDate: null,
+      selectedEmployeeId: null, selectedEmployeeName: null,
+    };
+
+    // ── DOM REFS ─────────────────────────────────────────────────────────────
+    const overlay   = document.getElementById('booking-modal');
+    const modalBody = document.getElementById('modal-body');
+
+    // ── MODAL OPEN/CLOSE ─────────────────────────────────────────────────────
+    document.querySelectorAll('.open-modal').forEach(btn => {
+      btn.addEventListener('click', openModal);
+    });
+    document.getElementById('close-modal').addEventListener('click', closeModal);
+    overlay.addEventListener('click', e => { if (e.target === overlay) closeModal(); });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape' && overlay.classList.contains('open')) closeModal(); });
+
+    function openModal() {
+      currentStep = 1;
+      conversationHistory = [];
+      bookingData = {
+        kategorie: '', dauer_minuten: 0, zusammenfassung: '',
+        dringlichkeit: 'normal', plz: '',
+        selectedSlot: null, selectedDate: null, selectedIsoDate: null,
+        selectedEmployeeId: null, selectedEmployeeName: null,
+      };
+      overlay.classList.add('open');
+      document.body.style.overflow = 'hidden';
+      updateProgress(1);
+      renderStep1();
+      sendInitialMessage();
+    }
+
+    function closeModal() {
+      overlay.classList.remove('open');
+      document.body.style.overflow = '';
+    }
+
+    // ── PROGRESS ──────────────────────────────────────────────────────────────
+    function updateProgress(step) {
+      for (let i = 1; i <= 3; i++) {
+        const ps = document.getElementById(`ps-${i}`);
+        ps.classList.remove('active', 'done');
+        if (i < step) ps.classList.add('done');
+        if (i === step) ps.classList.add('active');
+        if (i < step) ps.querySelector('.progress-step-dot').innerHTML = checkSVG();
+      }
+      for (let i = 1; i <= 2; i++) {
+        const pl = document.getElementById(`pl-${i}`);
+        pl.classList.toggle('done', i < step);
+      }
+    }
+
+    function checkSVG() {
+      return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" style="width:14px;height:14px;"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>`;
+    }
+
+    // ── STEP 1: CHAT ──────────────────────────────────────────────────────────
+    function renderStep1() {
+      modalBody.innerHTML = `
+        <div class="chat-messages" id="chat-messages" aria-live="polite" aria-label="Chatverlauf"></div>
+        <div class="typing-indicator" id="typing" aria-label="Assistent schreibt...">
+          <div class="typing-dot"></div>
+          <div class="typing-dot"></div>
+          <div class="typing-dot"></div>
+        </div>
+        <div class="chat-input-area">
+          <textarea
+            id="chat-input"
+            class="chat-textarea"
+            placeholder="Ihre Nachricht..."
+            rows="1"
+            aria-label="Nachricht eingeben"
+          ></textarea>
+          <button id="chat-send" class="chat-send-btn" aria-label="Nachricht senden" disabled>
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" style="width:18px;height:18px;"><path d="M3.478 2.405a.75.75 0 00-.926.94l2.432 7.905H13.5a.75.75 0 010 1.5H4.984l-2.432 7.905a.75.75 0 00.926.94 60.519 60.519 0 0018.445-8.986.75.75 0 000-1.218A60.517 60.517 0 003.478 2.405z"/></svg>
+          </button>
+        </div>
+      `;
+
+      const input = document.getElementById('chat-input');
+      const sendBtn = document.getElementById('chat-send');
+
+      input.addEventListener('input', () => {
+        sendBtn.disabled = input.value.trim() === '';
+        input.style.height = 'auto';
+        input.style.height = Math.min(input.scrollHeight, 120) + 'px';
+      });
+
+      input.addEventListener('keydown', e => {
+        if (e.key === 'Enter' && !e.shiftKey) {
+          e.preventDefault();
+          if (!sendBtn.disabled) handleUserSend();
+        }
+      });
+
+      sendBtn.addEventListener('click', handleUserSend);
+    }
+
+    function sendInitialMessage() {
+      const greeting = 'Herzlich willkommen bei Sanitär.jetzt!\n\nIch bin Ihr digitaler Assistent und helfe Ihnen, schnell und unkompliziert einen Termin zu buchen.\n\nWas für ein Problem haben Sie – und in welchem Bereich?';
+      conversationHistory.push({ role: 'user', content: 'Hallo' });
+      conversationHistory.push({ role: 'assistant', content: greeting });
+      appendMessage('ai', greeting);
+    }
+
+    async function handleUserSend() {
+      const input = document.getElementById('chat-input');
+      const text = input.value.trim();
+      if (!text) return;
+
+      input.value = '';
+      input.style.height = 'auto';
+      document.getElementById('chat-send').disabled = true;
+      input.disabled = true;
+
+      appendMessage('user', text);
+      conversationHistory.push({ role: 'user', content: text });
+
+      showTyping(true);
+      const reply = await callClaude(conversationHistory);
+      showTyping(false);
+
+      input.disabled = false;
+
+      if (!reply || reply.error) {
+        const msg = reply?.error
+          ? `Fehler: ${reply.error}`
+          : 'Es tut mir leid, es ist ein Fehler aufgetreten. Bitte versuchen Sie es erneut oder kontaktieren Sie uns direkt.';
+        appendMessage('ai', msg);
+        return;
+      }
+
+      // Check if AI is done
+      const json = tryParseJSON(reply);
+      if (json && json.fertig) {
+        bookingData.kategorie = json.kategorie || 'Allgemein';
+        bookingData.dauer_minuten = json.dauer_minuten || 60;
+        bookingData.zusammenfassung = json.zusammenfassung || '';
+        bookingData.dringlichkeit = json.dringlichkeit || 'normal';
+        const plzRaw = String(json.plz || '').trim();
+        if (!isValidChPlz(plzRaw)) {
+          conversationHistory.push({ role: 'assistant', content: reply });
+          appendMessage('ai', `Ich konnte leider keine gültige Schweizer Postleitzahl erkennen. Können Sie mir bitte Ihre 4-stellige PLZ nennen?`);
+          return;
+        }
+        bookingData.plz = plzRaw;
+        conversationHistory.push({ role: 'assistant', content: reply });
+        appendMessage('ai', `Vielen Dank! Ich habe Ihr Problem verstanden. Wir suchen jetzt passende Termine für Sie...`);
+        setTimeout(() => goToStep2(), 1500);
+      } else {
+        conversationHistory.push({ role: 'assistant', content: reply });
+        appendMessage('ai', reply);
+      }
+    }
+
+    function renderMarkdown(text) {
+      return escapeHtml(text)
+        .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+        .replace(/\*(.+?)\*/g, '<em>$1</em>');
+    }
+
+    function appendMessage(role, text) {
+      const container = document.getElementById('chat-messages');
+      if (!container) return;
+      const div = document.createElement('div');
+      div.className = `msg ${role}`;
+      div.innerHTML = `<div class="msg-bubble">${renderMarkdown(text)}</div>`;
+      container.appendChild(div);
+      container.scrollTop = container.scrollHeight;
+    }
+
+    function showTyping(visible) {
+      const t = document.getElementById('typing');
+      if (t) t.classList.toggle('visible', visible);
+    }
+
+    async function callClaude(messages) {
+      try {
+        const response = await fetch('https://api.anthropic.com/v1/messages', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'x-api-key': CONFIG.ANTHROPIC_API_KEY,
+            'anthropic-version': '2023-06-01',
+            'anthropic-dangerous-direct-browser-access': 'true'
+          },
+          body: JSON.stringify({
+            model: 'claude-sonnet-4-6',
+            max_tokens: 1000,
+            system: CHATBOT_INSTRUCTIONS,
+            messages: messages
+          })
+        });
+
+        if (!response.ok) {
+          const errorText = await response.text();
+          console.error('Claude API error:', response.status, errorText);
+          return { error: `HTTP ${response.status}: ${errorText}` };
+        }
+
+        const data = await response.json();
+
+        const text = data.content?.[0]?.text;
+        if (!text) return { error: `Leere Antwort: ${JSON.stringify(data)}` };
+        return text;
+      } catch (err) {
+        console.error('Fetch error:', err);
+        return { error: `Netzwerkfehler: ${err.message}` };
+      }
+    }
+
+    function tryParseJSON(text) {
+      try {
+        const match = text.match(/\{[\s\S]*\}/);
+        if (match) return JSON.parse(match[0]);
+      } catch {}
+      return null;
+    }
+
+    // Gültige CH-PLZ: 4 Ziffern, 1000–9699
+    function isValidChPlz(plz) {
+      const n = parseInt(String(plz).trim(), 10);
+      return /^\d{4}$/.test(String(plz).trim()) && n >= 1000 && n <= 9699;
+    }
+
+    function escapeHtml(str) {
+      return str
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/\n/g, '<br>');
+    }
+
+    // ── STEP 2: SLOTS ──────────────────────────────────────────────────────────
+    async function goToStep2() {
+      currentStep = 2;
+      updateProgress(2);
+
+      const urgentTag = bookingData.dringlichkeit === 'hoch'
+        ? `<span class="meta-tag urgent">&#9888; Dringend</span>` : '';
+      const metaBar = `
+        <div class="booking-meta">
+          <span class="meta-tag">&#8987; ca. ${bookingData.dauer_minuten} Minuten</span>
+          <span class="meta-tag">${escapeHtml(bookingData.kategorie)}</span>
+          ${urgentTag}
+        </div>`;
+
+      // Loading-State
+      modalBody.innerHTML = `
+        <div style="padding-top:16px;">${metaBar}
+          <div style="padding:40px 0;text-align:center;color:var(--text-muted);font-size:14px;">
+            <div class="typing-indicator visible" style="margin:0 auto 12px;width:fit-content;">
+              <div class="typing-dot"></div><div class="typing-dot"></div><div class="typing-dot"></div>
+            </div>
+            Nächsten Techniker und freie Termine werden ermittelt...
+          </div>
+        </div>`;
+
+      try {
+        // 1. Mitarbeiter nach Distanz sortieren
+        const sortedEmployees = await getSortedEmployees(bookingData.plz);
+        const workingDays = getNextWorkingDays(5);
+
+        // 2. Slots pro Tag sammeln – zuerst nächstgelegener MA, dann Ergänzung
+        // dayMap: isoDate → { datum, isoDate, slots[], employeeId, employeeName, distanceKm }
+        const dayMap = {};
+
+        for (const employee of sortedEmployees) {
+          if (!employee.noovi_employee_id) continue;
+
+          // Prüfen ob wir bereits genug haben (≥3 Tage mit je ≥5 Slots)
+          const daysWithEnough = Object.values(dayMap).filter(d => d.slots.length >= 5).length;
+          if (daysWithEnough >= 3) break;
+
+          let windows;
+          try {
+            const raw = await fetchNooviWindows(employee.noovi_employee_id);
+            windows = parseNooviData(raw);
+          } catch (e) {
+            continue;
+          }
+
+          for (const day of workingDays) {
+            const iso = localDateStr(day);
+            if (dayMap[iso]?.slots.length >= 5) continue; // bereits genug
+
+            const slots = slotsForDay(windows, day, bookingData.dauer_minuten);
+            if (slots.length === 0) continue;
+
+            // Bestehende Slots ergänzen oder neuen Tag anlegen
+            if (dayMap[iso]) {
+              dayMap[iso].slots = [...new Set([...dayMap[iso].slots, ...slots])].sort();
+            } else {
+              dayMap[iso] = {
+                datum: DATE_FMT.format(day),
+                isoDate: iso,
+                slots,
+                employeeId: employee.noovi_employee_id,
+                employeeName: employee.name,
+                distanceKm: Math.round(employee.distance),
+              };
+            }
+          }
+        }
+
+        const days = workingDays
+          .map(d => dayMap[localDateStr(d)])
+          .filter(Boolean);
+
+        // 3. Rendern
+        const slotsHTML = days.length === 0
+          ? `<p style="color:var(--text-muted);font-size:14px;">Keine freien Termine in den nächsten 5 Werktagen gefunden.</p>`
+          : days.map(day => `
+            <div class="day-group">
+              <div class="day-label">
+                ${escapeHtml(day.datum)}
+                <span style="font-weight:400;color:var(--text-muted);font-size:12px;margin-left:8px;">
+                  &#128100; ${escapeHtml(day.employeeName)}
+                  ${day.distanceKm < Infinity ? `· ${day.distanceKm} km` : ''}
+                </span>
+              </div>
+              <div class="slots-row">
+                ${day.slots.map(slot => `
+                  <button
+                    class="slot-btn"
+                    data-date="${escapeHtml(day.datum)}"
+                    data-iso="${escapeHtml(day.isoDate)}"
+                    data-slot="${escapeHtml(slot)}"
+                    data-employee-id="${escapeHtml(day.employeeId)}"
+                    data-employee-name="${escapeHtml(day.employeeName)}"
+                    aria-label="${escapeHtml(day.datum)}, ${escapeHtml(slot)} Uhr"
+                  >${escapeHtml(slot)}</button>
+                `).join('')}
+              </div>
+            </div>`).join('');
+
+        modalBody.innerHTML = `
+          <div style="padding-top:16px;">
+            ${metaBar}
+            <p style="font-size:14px;color:var(--text-muted);margin-bottom:16px;">Wählen Sie einen freien Termin:</p>
+            ${slotsHTML}
+            <div class="step-footer">
+              <button id="step2-next" class="btn btn-primary" disabled aria-label="Weiter zu Kontaktdaten">Weiter</button>
+            </div>
+          </div>`;
+
+        document.querySelectorAll('.slot-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            document.querySelectorAll('.slot-btn').forEach(b => b.classList.remove('selected'));
+            btn.classList.add('selected');
+            bookingData.selectedSlot     = btn.dataset.slot;
+            bookingData.selectedDate     = btn.dataset.date;
+            bookingData.selectedIsoDate  = btn.dataset.iso;
+            bookingData.selectedEmployeeId   = btn.dataset.employeeId;
+            bookingData.selectedEmployeeName = btn.dataset.employeeName;
+            document.getElementById('step2-next').disabled = false;
+          });
+        });
+
+        document.getElementById('step2-next').addEventListener('click', goToStep3);
+
+      } catch (err) {
+        modalBody.innerHTML = `
+          <div style="padding-top:16px;">
+            <div style="padding:24px;background:#FEF3C7;border:1px solid #FDE68A;border-radius:10px;font-size:14px;color:#92400E;">
+              <strong>Termine konnten nicht geladen werden:</strong><br>${escapeHtml(err.message)}
+            </div>
+          </div>`;
+      }
+    }
+
+    // ── STEP 3: CONTACT ─────────────────────────────────────────────────────────
+    function goToStep3() {
+      currentStep = 3;
+      updateProgress(3);
+      renderStep3();
+    }
+
+    function renderStep3() {
+      modalBody.innerHTML = `
+        <div style="padding-top:16px;">
+          <div class="booking-summary-card">
+            <h4>Ihre Buchungsübersicht</h4>
+            <div class="summary-row">
+              <span class="summary-label">Datum:</span>
+              <span class="summary-value">${escapeHtml(bookingData.selectedDate)}</span>
+            </div>
+            <div class="summary-row">
+              <span class="summary-label">Uhrzeit:</span>
+              <span class="summary-value">${escapeHtml(bookingData.selectedSlot)} Uhr</span>
+            </div>
+            <div class="summary-row">
+              <span class="summary-label">Kategorie:</span>
+              <span class="summary-value">${escapeHtml(bookingData.kategorie)}</span>
+            </div>
+            <div class="summary-row">
+              <span class="summary-label">Dauer:</span>
+              <span class="summary-value">ca. ${bookingData.dauer_minuten} Minuten</span>
+            </div>
+            <div class="summary-row">
+              <span class="summary-label">Techniker:</span>
+              <span class="summary-value">${escapeHtml(bookingData.selectedEmployeeName || '–')}</span>
+            </div>
+            ${bookingData.plz ? `<div class="summary-row">
+              <span class="summary-label">PLZ:</span>
+              <span class="summary-value">${escapeHtml(bookingData.plz)}</span>
+            </div>` : ''}
+            <div class="summary-row">
+              <span class="summary-label">Problem:</span>
+              <span class="summary-value" style="font-weight:400;color:var(--text-muted);">${escapeHtml(bookingData.zusammenfassung)}</span>
+            </div>
+          </div>
+
+          <div class="form-grid" id="contact-form">
+            <div class="form-group">
+              <label for="f-vorname">Vorname *</label>
+              <input id="f-vorname" class="form-input" type="text" placeholder="Max" autocomplete="given-name" required />
+            </div>
+            <div class="form-group">
+              <label for="f-nachname">Nachname *</label>
+              <input id="f-nachname" class="form-input" type="text" placeholder="Muster" autocomplete="family-name" required />
+            </div>
+            <div class="form-group">
+              <label for="f-email">E-Mail *</label>
+              <input id="f-email" class="form-input" type="email" placeholder="max@muster.ch" autocomplete="email" required />
+            </div>
+            <div class="form-group">
+              <label for="f-tel">Telefon *</label>
+              <input id="f-tel" class="form-input" type="tel" placeholder="+41 79 123 45 67" autocomplete="tel" required />
+            </div>
+            <div class="form-group">
+              <label for="f-strasse">Strasse &amp; Nr. *</label>
+              <input id="f-strasse" class="form-input" type="text" placeholder="Musterstrasse 12" autocomplete="street-address" required />
+            </div>
+            <div class="form-group">
+              <label for="f-plz">PLZ *</label>
+              <input id="f-plz" class="form-input" type="text" placeholder="8001" autocomplete="postal-code" value="${escapeHtml(bookingData.plz)}" required />
+            </div>
+            <div class="form-group full">
+              <label for="f-ort">Ort *</label>
+              <input id="f-ort" class="form-input" type="text" placeholder="Zürich" autocomplete="address-level2" required />
+            </div>
+            <div class="form-group full">
+              <label for="f-verwaltung">Verwaltung *</label>
+              <select id="f-verwaltung" class="form-input" required>
+                <option value="">Bitte wählen...</option>
+                <option value="nicht">Nicht über eine Verwaltung</option>
+                <option value="verwaltung-1">Verwaltung 1</option>
+                <option value="verwaltung-2">Verwaltung 2</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="step-footer">
+            <button id="step3-submit" class="btn btn-primary" aria-label="Termin verbindlich buchen">Jetzt buchen</button>
+          </div>
+        </div>
+      `;
+
+      document.getElementById('step3-submit').addEventListener('click', handleBooking);
+    }
+
+    async function handleBooking() {
+      const vorname    = document.getElementById('f-vorname').value.trim();
+      const nachname   = document.getElementById('f-nachname').value.trim();
+      const email      = document.getElementById('f-email').value.trim();
+      const tel        = document.getElementById('f-tel').value.trim();
+      const strasse    = document.getElementById('f-strasse').value.trim();
+      const plz        = document.getElementById('f-plz').value.trim();
+      const ort        = document.getElementById('f-ort').value.trim();
+      const verwaltung = document.getElementById('f-verwaltung').value;
+
+      if (!vorname || !nachname || !email || !tel || !strasse || !plz || !ort || !verwaltung) {
+        alert('Bitte füllen Sie alle Pflichtfelder aus.');
+        return;
+      }
+      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      if (!emailRegex.test(email)) {
+        alert('Bitte geben Sie eine gültige E-Mail-Adresse ein.');
+        return;
+      }
+      if (!isValidChPlz(plz)) {
+        alert('Bitte geben Sie eine gültige Schweizer Postleitzahl ein (4-stellig, 1000–9699).');
+        return;
+      }
+
+      const submitBtn = document.getElementById('step3-submit');
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Wird gebucht...';
+
+      try {
+        const dateStart = new Date(`${bookingData.selectedIsoDate}T${bookingData.selectedSlot}:00`);
+        const dateEnd   = new Date(dateStart.getTime() + bookingData.dauer_minuten * 60000);
+
+        const res = await fetch(
+          `/api/noovi/insert_schedule`,
+          {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              employee_id:      parseInt(bookingData.selectedEmployeeId),
+              construction_id:  0,
+              title:            bookingData.kategorie,
+              text:             `${bookingData.zusammenfassung}\n\nKunde: ${vorname} ${nachname} | ${email} | ${tel}\nAdresse: ${strasse}, ${plz} ${ort}\nVerwaltung: ${verwaltung}`,
+              date_start:       dateStart.toISOString(),
+              date_end:         dateEnd.toISOString(),
+              specification_ids: [],
+            }),
+          }
+        );
+
+        if (!res.ok) {
+          const errText = await res.text();
+          throw new Error(`noovi HTTP ${res.status}: ${errText}`);
+        }
+
+        renderSuccess(`${vorname} ${nachname}`, email);
+
+      } catch (err) {
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Jetzt buchen';
+        alert(`Buchung fehlgeschlagen: ${err.message}`);
+      }
+    }
+
+    // ── SUCCESS ─────────────────────────────────────────────────────────────────
+    function renderSuccess(name, email) {
+      document.getElementById('progress-bar').style.display = 'none';
+
+      modalBody.innerHTML = `
+        <div class="success-screen">
+          <div class="success-icon" aria-hidden="true">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+            </svg>
+          </div>
+          <h3>Termin bestätigt!</h3>
+          <p>Ihr Termin wurde erfolgreich gebucht. Eine Bestätigung wurde an <strong>${escapeHtml(email)}</strong> gesendet.</p>
+          <div class="success-summary">
+            <div class="summary-row"><span class="summary-label">Kunde:</span><span class="summary-value">${escapeHtml(name)}</span></div>
+            <div class="summary-row"><span class="summary-label">Datum:</span><span class="summary-value">${escapeHtml(bookingData.selectedDate)}</span></div>
+            <div class="summary-row"><span class="summary-label">Uhrzeit:</span><span class="summary-value">${escapeHtml(bookingData.selectedSlot)} Uhr</span></div>
+            <div class="summary-row"><span class="summary-label">Kategorie:</span><span class="summary-value">${escapeHtml(bookingData.kategorie)}</span></div>
+            <div class="summary-row"><span class="summary-label">Dauer:</span><span class="summary-value">ca. ${bookingData.dauer_minuten} Minuten</span></div>
+          </div>
+          <p style="font-size:13px;color:var(--text-muted);">Unser Techniker wird pünktlich bei Ihnen sein und ist bereits über Ihr Anliegen informiert.</p>
+          <button class="btn btn-primary" onclick="closeModal()" aria-label="Modal schliessen">Schliessen</button>
+        </div>
+      `;
+    }
+
+    // ── NAV SHADOW ON SCROLL ─────────────────────────────────────────────────
+    const mainNav = document.getElementById('main-nav');
+    window.addEventListener('scroll', () => {
+      mainNav.classList.toggle('scrolled', window.scrollY > 10);
+    }, { passive: true });
+  </script>
+</body>
+</html>

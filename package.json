@@ -1,0 +1,26 @@
+{
+  "name": "sanitaer-jetzt",
+  "version": "1.0.0",
+  "description": "",
+  "main": "chatbot-instructions.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/AmplifyrGmbH/Sanitaer-jetzt.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/AmplifyrGmbH/Sanitaer-jetzt/issues"
+  },
+  "homepage": "https://github.com/AmplifyrGmbH/Sanitaer-jetzt#readme",
+  "dependencies": {
+    "express": "^5.2.1",
+    "http-proxy-middleware": "^3.0.5",
+    "node-fetch": "^2.7.0"
+  }
+}
